@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS Academic Speaking &amp; Practice Studio (Ollama)</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">IELTS ACADEMIC</span>
+      <h1>Speaking &amp; Practice Studio</h1>
+    </div>
+
+    <nav class="tabs" id="main-tabs">
+      <button class="tab active" data-tab="speaking">🎙️ Speaking</button>
+      <button class="tab" data-tab="grammar">📘 Grammar (01–09)</button>
+      <button class="tab" data-tab="writing">✍️ Writing</button>
+      <button class="tab" data-tab="reading">📖 Reading</button>
+      <button class="tab" data-tab="listening">🎧 Listening</button>
+      <button class="tab" data-tab="progress">📊 Progress</button>
+    </nav>
+
+    <div class="ollama-bar">
+      <span id="ollama-status" class="status-pill status-checking">Ollama: Checking...</span>
+      <select id="model-select" title="Select local Ollama model"></select>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== 1. SPEAKING STUDIO (HERO) ==================== -->
+    <section id="tab-speaking" class="tab-panel active">
+      <div class="speaking-layout">
+        <!-- Left Setup & Controls -->
+        <aside class="panel side-panel">
+          <h2>Speaking Controls</h2>
+
+          <label class="field-label">Select IELTS Part</label>
+          <div class="seg-group" id="speaking-part-group">
+            <button class="seg active" data-part="part1">Part 1<br><small>Interview</small></button>
+            <button class="seg" data-part="part2">Part 2<br><small>Cue Card</small></button>
+            <button class="seg" data-part="part3">Part 3<br><small>Discussion</small></button>
+          </div>
+
+          <label class="field-label" for="speaking-topic-select">Topic Set</label>
+          <select id="speaking-topic-select"></select>
+
+          <div class="ai-topic-box">
+            <input type="text" id="ai-topic-interest" placeholder="Custom topic (e.g. AI, travel, sports)..." />
+            <button id="btn-gen-speaking" class="btn btn-secondary">✨ AI Topic (Ollama)</button>
+          </div>
+
+          <div class="toggle-list">
+            <label class="toggle-row">
+              <input type="checkbox" id="chk-auto-speak" checked />
+              <span>🔊 Auto-Read Examiner Voice</span>
+            </label>
+            <label class="toggle-row">
+              <input type="checkbox" id="chk-beginner-hints" checked />
+              <span>💡 Show Beginner Starter Hints</span>
+            </label>
+          </div>
+
+          <div id="beginner-hints-box" class="hints-card">
+            <h4>Beginner Tips &amp; Vocab</h4>
+            <ul id="speaking-hints-list"></ul>
+          </div>
+
+          <div class="metrics-card">
+            <h4>Live Delivery Metrics</h4>
+            <div class="metric-grid">
+              <div><span id="stat-words">0</span><small>Words</small></div>
+              <div><span id="stat-wpm">0</span><small>WPM Pace</small></div>
+              <div><span id="stat-fillers">0</span><small>Fillers (uh/um)</small></div>
+            </div>
+            <p class="tiny-note">Target IELTS pace: ~110–150 WPM with natural connectors instead of "uh/um".</p>
+          </div>
+        </aside>
+
+        <!-- Center Interactive Speaking Stage -->
+        <section class="panel stage-panel">
+          <div class="stage-header">
+            <div>
+              <span id="speaking-badge" class="badge-blue">PART 1 &bull; QUESTION 1</span>
+              <h2 id="speaking-topic-heading" style="margin:4px 0 0 0;">Work &amp; Studies</h2>
+            </div>
+            <div class="stage-actions">
+              <button id="btn-restart-speaking" class="btn btn-ghost">↻ New Session</button>
+              <button id="btn-evaluate-speaking" class="btn btn-accent">🎯 Finish &amp; Band Score</button>
+            </div>
+          </div>
+
+          <!-- Part 2 Cue Card + Timers (Shown only in Part 2) -->
+          <div id="part2-cue-box" class="cue-card hidden">
+            <div class="cue-top">
+              <strong>PART 2 CUE CARD</strong>
+              <div class="timer-pills">
+                <button id="btn-p2-prep" class="btn btn-sm btn-secondary">⏱️ 1:00 Prep</button>
+                <button id="btn-p2-talk" class="btn btn-sm btn-primary">🎙️ 2:00 Speak</button>
+                <span id="p2-timer-display" class="timer-readout">01:00</span>
+              </div>
+            </div>
+            <p id="p2-cue-prompt" class="cue-prompt"></p>
+            <ul id="p2-cue-bullets"></ul>
+            <textarea id="p2-notes" rows="2" placeholder="1-minute preparation notes (keywords only, not full sentences)..."></textarea>
+          </div>
+
+          <!-- Examiner Dialogue Log -->
+          <div id="speaking-chat-log" class="chat-log"></div>
+
+          <!-- Mic & Input Dock -->
+          <div class="input-dock">
+            <div class="mic-bar">
+              <button id="btn-mic-toggle" class="btn btn-mic">🎙️ Start Speaking (Mic)</button>
+              <button id="btn-replay-question" class="btn btn-ghost">🔊 Replay Question</button>
+              <span id="mic-status" class="mic-status">Ready — click Mic or type below</span>
+            </div>
+            <div class="answer-row">
+              <textarea id="speaking-input" rows="3" placeholder="Speak into your microphone (live transcript appears here) or type your spoken answer..."></textarea>
+              <button id="btn-send-speaking" class="btn btn-primary send-btn">Send Answer &rarr;</button>
+            </div>
+          </div>
+
+          <!-- Ollama Evaluation Output -->
+          <div id="speaking-eval-box" class="eval-box hidden"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ==================== 2. GRAMMAR DRILLS (01-09) ==================== -->
+    <section id="tab-grammar" class="tab-panel">
+      <div class="panel">
+        <div class="panel-header-row">
+          <div>
+            <h2>Grammar Lessons &amp; Drills (Modules 01–09)</h2>
+            <p class="sub">Interactive rule sheets, Band 5 &rarr; Band 8 traps, and 80+ IELTS exercises aligned with your PDF.</p>
+          </div>
+          <div class="row-controls">
+            <select id="grammar-topic-filter">
+              <option value="ALL">All Modules (01–09)</option>
+            </select>
+            <button id="btn-toggle-lesson" class="btn btn-ghost">📖 Hide/Show Lesson Guide</button>
+            <button id="btn-ai-grammar" class="btn btn-secondary">✨ Generate New AI Drill</button>
+          </div>
+        </div>
+        <div id="grammar-lesson-box" class="lesson-box"></div>
+        <div class="writing-meta" style="margin-top:8px;">
+          <span id="grammar-session-score">Session Score: 0 / 0</span>
+          <span id="grammar-module-count">80 Curated Drills Loaded</span>
+        </div>
+        <div id="grammar-card" class="quiz-card"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. WRITING LAB ==================== -->
+    <section id="tab-writing" class="tab-panel">
+      <div class="panel">
+        <div class="panel-header-row">
+          <div>
+            <h2>IELTS Academic Writing Lab (10 Prompts + AI)</h2>
+            <p class="sub">Timed Task 1 &amp; Task 2 practice with Ollama 4-criteria Band scoring &amp; grammar trap fixes.</p>
+          </div>
+          <div class="row-controls">
+            <select id="writing-prompt-select"></select>
+            <button id="btn-ai-writing-t1" class="btn btn-secondary">✨ New Task 1</button>
+            <button id="btn-ai-writing-t2" class="btn btn-secondary">✨ New Task 2</button>
+            <button id="btn-writing-timer" class="btn btn-primary">⏱️ Start Timer</button>
+            <span id="writing-timer-display" class="timer-readout">40:00</span>
+          </div>
+        </div>
+        <div id="writing-prompt-box" class="prompt-banner"></div>
+        <div id="writing-hints-box" class="hints-card hidden" style="margin-bottom:10px;"></div>
+        <div class="writing-meta">
+          <div>
+            <span id="writing-word-count">Words: 0</span>
+            <button id="btn-toggle-whints" class="btn btn-sm btn-ghost" style="margin-left:10px;">💡 Toggle Band 8 Structure Hints</button>
+          </div>
+          <span id="writing-min-target">Minimum: 250 words</span>
+        </div>
+        <textarea id="writing-textarea" rows="12" placeholder="Write your IELTS Academic response here..."></textarea>
+        <div style="margin-top:10px; display:flex; justify-content:flex-end;">
+          <button id="btn-eval-writing" class="btn btn-accent">🎯 Grade Essay with Ollama</button>
+        </div>
+        <div id="writing-eval-box" class="eval-box hidden"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. READING TRAINER ==================== -->
+    <section id="tab-reading" class="tab-panel">
+      <div class="panel">
+        <div class="panel-header-row">
+          <div>
+            <h2>Academic Reading Trainer (5 Passages + AI)</h2>
+            <p class="sub">Practice True/False/Not Given, Reference Tracking &amp; Summary Completion with evidence explanations.</p>
+          </div>
+          <div class="row-controls">
+            <select id="reading-select"></select>
+            <input type="text" id="ai-reading-topic" placeholder="Topic (e.g. ocean energy)..." style="width:185px;" />
+            <button id="btn-ai-reading" class="btn btn-secondary">✨ AI Passage (Ollama)</button>
+          </div>
+        </div>
+        <div class="reading-split">
+          <article id="reading-passage-box" class="passage-card"></article>
+          <div id="reading-questions-box" class="questions-card"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. LISTENING DISTRACTOR LAB ==================== -->
+    <section id="tab-listening" class="tab-panel">
+      <div class="panel">
+        <div class="panel-header-row">
+          <div>
+            <h2>Listening Distractor Lab (50 Practices + AI)</h2>
+            <p class="sub">Parts 1&ndash;4 multi-speaker dialogues &amp; lectures testing IELTS self-corrections (<em>"oh, wait &mdash; sorry!"</em>).</p>
+          </div>
+          <div class="row-controls">
+            <select id="listening-part-filter" title="Filter by IELTS Listening Part">
+              <option value="ALL">All Parts (50)</option>
+              <option value="Part 1">Part 1: Bookings (15)</option>
+              <option value="Part 2">Part 2: Tours &amp; Briefings (12)</option>
+              <option value="Part 3">Part 3: Academic Tutorials (13)</option>
+              <option value="Part 4">Part 4: Lectures (10)</option>
+            </select>
+            <select id="listening-select" style="max-width:260px;"></select>
+            <select id="listening-speed" title="Playback Speed">
+              <option value="0.85">0.85x (Beginner)</option>
+              <option value="0.98" selected>1.0x (Exam Pace)</option>
+              <option value="1.15">1.15x (Fast)</option>
+            </select>
+            <button id="btn-play-listening" class="btn btn-primary">🔊 Play Audio</button>
+            <button id="btn-stop-listening" class="btn btn-ghost">⏹ Stop</button>
+            <button id="btn-ai-listening" class="btn btn-secondary">✨ AI Dialogue</button>
+          </div>
+        </div>
+        <p id="listening-status" class="mic-status" style="margin-bottom:10px;">Click "Play Audio" — transcript stays hidden until you submit answers.</p>
+        <div id="listening-questions-box"></div>
+        <div id="listening-transcript-box" class="prompt-banner hidden" style="margin-top:14px;"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. PROGRESS DASHBOARD ==================== -->
+    <section id="tab-progress" class="tab-panel">
+      <div class="panel">
+        <div class="panel-header-row">
+          <h2>Your IELTS Progress &amp; Weaknesses</h2>
+          <button id="btn-refresh-progress" class="btn btn-secondary">↻ Refresh Stats</button>
+        </div>
+        <div class="kpi-row" id="progress-kpis"></div>
+        <div class="progress-grid">
+          <div class="mini-panel">
+            <h3>Grammar Accuracy by Module (01–09)</h3>
+            <div id="grammar-progress-bars"></div>
+          </div>
+          <div class="mini-panel">
+            <h3>Recent Practice Sessions</h3>
+            <div id="recent-sessions-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
