@@ -1,4 +1,6 @@
-"""Structured interactive mini-lessons for Modules 01-05 and 07-09."""
+"""Structured interactive mini-lessons for all 25 grammar modules (01-25)."""
+
+from grammar_lessons_ext import GRAMMAR_LESSONS_EXT
 
 GRAMMAR_LESSONS = {
     "01 - Nouns": {
@@ -114,3 +116,7 @@ GRAMMAR_LESSONS = {
         ]
     }
 }
+
+# Merge Module 06 and Modules 10-25, then keep the dictionary in module order.
+GRAMMAR_LESSONS.update(GRAMMAR_LESSONS_EXT)
+GRAMMAR_LESSONS = {k: GRAMMAR_LESSONS[k] for k in sorted(GRAMMAR_LESSONS)}

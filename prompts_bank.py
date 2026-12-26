@@ -1,6 +1,10 @@
 """Expanded Curated IELTS Academic Speaking, Grammar (80 Drills), Writing (10 Prompts), Reading (5 Passages) & Listening (50 Dialogues)."""
 
 from listening_bank import LISTENING_SCRIPTS
+from grammar_bank import GRAMMAR_BANK_EXTRA
+from reading_bank import READING_BANK_EXTRA
+from writing_bank import WRITING_BANK_EXTRA
+from speaking_bank import SPEAKING_P1_EXTRA, SPEAKING_P2_EXTRA
 
 SPEAKING_TOPICS = {
     "part1": [
@@ -246,6 +250,10 @@ SPEAKING_TOPICS = {
     ]
 }
 
+# Append expansion speaking topics (Part 1: 8 -> 24, Part 2: 6 -> 20).
+SPEAKING_TOPICS["part1"].extend(SPEAKING_P1_EXTRA)
+SPEAKING_TOPICS["part2"].extend(SPEAKING_P2_EXTRA)
+
 # 80 Curated Grammar Drills (10 per PDF Module: 01, 02, 03, 04, 05, 07, 08, 09)
 GRAMMAR_DRILLS = [
     # 01 - Nouns (10)
@@ -345,6 +353,9 @@ GRAMMAR_DRILLS = [
     {"id": "g09_10", "topic": "09 - Interjections", "q": "Listening Trap: 'Bring £15 cash — oops, sorry, students pay £9.' Student fee?", "options": ["£15", "£9", "£24", "Free"], "ans": "£9", "exp": "'oops, sorry' immediately replaces the first distractor amount."}
 ]
 
+# Append the 1,000-drill expansion bank (modules 01-09 extended, 06 added, 10-25 new).
+GRAMMAR_DRILLS = GRAMMAR_DRILLS + GRAMMAR_BANK_EXTRA
+
 WRITING_PROMPTS = [
     {
         "id": "w_t2_rail",
@@ -427,6 +438,9 @@ WRITING_PROMPTS = [
         "hints": "Mix Past Simple (2010), Present/Recent (2025), and Future Projections ('is projected to reach / will have climbed to' for 2050)."
     }
 ]
+
+# Append the 30-prompt expansion bank (Task 1 + Task 2, all question types).
+WRITING_PROMPTS = WRITING_PROMPTS + WRITING_BANK_EXTRA
 
 READING_PASSAGES = [
     {
@@ -521,3 +535,6 @@ READING_PASSAGES = [
         ]
     }
 ]
+
+# Append 15 further reading passages (curated set: 5 -> 20).
+READING_PASSAGES = READING_PASSAGES + READING_BANK_EXTRA
