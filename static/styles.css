@@ -68,7 +68,15 @@ body {
   border-color: rgba(56, 189, 248, 0.45);
 }
 
-.ollama-bar { display: flex; align-items: center; gap: 8px; }
+.ollama-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.lessons-link {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35);
+}
 .status-pill {
   font-size: 12px;
   font-weight: 700;

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IELTS Themed Lessons — Vocabulary, Grammar, Reading, Listening & Speaking</title>
+    <link rel="stylesheet" href="lessons.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <span class="brand-mark">IELTS</span>
+                <span class="brand-sub">Themed Lessons Studio</span>
+            </div>
+            <div class="topbar-actions">
+                <span id="voice-status" class="voice-status" title="Browser speech status"></span>
+                <a class="btn btn-ghost" href="/">&larr; Main Practice Studio</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="layout">
+        <aside class="sidebar" id="lesson-list" aria-label="Lesson topics">
+            <h2 class="sidebar-title">Topics</h2>
+            <div id="lesson-cards" class="lesson-cards"></div>
+        </aside>
+
+        <section class="content" id="content">
+            <div id="welcome" class="welcome">
+                <h1>Pick a topic to begin</h1>
+                <p>Each themed lesson bundles <strong>vocabulary</strong> (with pronunciation),
+                <strong>useful phrases</strong>, a <strong>grammar focus</strong>, a
+                <strong>reading</strong> passage, a <strong>listening</strong> exercise and
+                <strong>speaking</strong> practice. Click any word or question's
+                <span class="inline-speaker">🔊</span> button to hear it read aloud.</p>
+                <p class="muted" id="welcome-count"></p>
+            </div>
+
+            <article id="lesson-view" class="lesson-view hidden">
+                <div class="lesson-head">
+                    <span id="lesson-icon" class="lesson-icon"></span>
+                    <div class="lesson-head-text">
+                        <h1 id="lesson-title"></h1>
+                        <p id="lesson-blurb" class="lesson-blurb"></p>
+                    </div>
+                    <div class="lesson-nav" id="lesson-nav" aria-label="Switch lesson">
+                        <button class="nav-btn" id="nav-prev" type="button" title="Previous lesson">&larr; Prev</button>
+                        <span class="nav-pos" id="nav-pos"></span>
+                        <button class="nav-btn" id="nav-next" type="button" title="Next lesson">Next &rarr;</button>
+                    </div>
+                </div>
+
+                <nav class="tabs" id="tabs" role="tablist">
+                    <button class="tab active" data-tab="vocabulary" role="tab">Vocabulary</button>
+                    <button class="tab" data-tab="phrases" role="tab">Phrases</button>
+                    <button class="tab" data-tab="grammar" role="tab">Grammar</button>
+                    <button class="tab" data-tab="reading" role="tab">Reading</button>
+                    <button class="tab" data-tab="listening" role="tab">Listening</button>
+                    <button class="tab" data-tab="speaking" role="tab">Speaking</button>
+                </nav>
+
+                <div id="panel" class="panel" role="tabpanel"></div>
+            </article>
+        </section>
+    </main>
+
+    <script src="lessons.js"></script>
+</body>
+</html>

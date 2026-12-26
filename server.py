@@ -17,6 +17,7 @@ from prompts_bank import (
     LISTENING_SCRIPTS,
 )
 from grammar_lessons import GRAMMAR_LESSONS
+from themed_lessons import THEMED_LESSONS
 from ollama_client import (
     list_models,
     examiner_reply_and_followup,
@@ -163,6 +164,9 @@ class IeltsHandler(BaseHTTPRequestHandler):
                 "reading": READING_PASSAGES,
                 "listening": LISTENING_SCRIPTS,
             })
+
+        if path == "/api/lessons":
+            return self._send_json({"lessons": THEMED_LESSONS})
 
         if path == "/api/progress":
             return self._send_json(get_progress_summary())
