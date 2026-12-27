@@ -15,6 +15,7 @@
 
     <nav class="tabs" id="main-tabs">
       <button class="tab active" data-tab="speaking">🎙️ Speaking</button>
+      <button class="tab" data-tab="lessons">📚 Grammar Lessons (01–25)</button>
       <button class="tab" data-tab="grammar">📘 Grammar (01–09)</button>
       <button class="tab" data-tab="writing">✍️ Writing</button>
       <button class="tab" data-tab="reading">📖 Reading</button>
@@ -126,6 +127,28 @@
           <!-- Ollama Evaluation Output -->
           <div id="speaking-eval-box" class="eval-box hidden"></div>
         </section>
+      </div>
+    </section>
+
+    <!-- ============ 2. GRAMMAR LESSONS (full teaching reference, 01-25) ============ -->
+    <section id="tab-lessons" class="tab-panel">
+      <div class="panel">
+        <div class="panel-header-row">
+          <div>
+            <h2>Grammar Lessons &amp; Vocabulary (Modules 01&ndash;25)</h2>
+            <p class="sub" id="guide-sub">Full teaching notes with worked examples and a vocabulary list for every section.</p>
+          </div>
+          <div class="row-controls">
+            <input type="search" id="guide-search" placeholder="Search rules, examples, vocabulary..." />
+            <button id="btn-guide-expand" class="btn btn-ghost">⬜ Expand All</button>
+            <button id="btn-guide-print" class="btn btn-secondary">🖨️ Print / Save PDF</button>
+          </div>
+        </div>
+
+        <div class="guide-layout">
+          <aside class="guide-nav" id="guide-nav"></aside>
+          <div class="guide-body" id="guide-body"></div>
+        </div>
       </div>
     </section>
 

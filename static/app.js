@@ -27,6 +27,11 @@ const state = {
   listening: {
     filtered: [],
   },
+  guide: {
+    activeId: null,
+    expanded: false,
+    query: "",
+  },
 };
 
 const $ = (id) => document.getElementById(id);
@@ -74,6 +79,8 @@ async function init() {
   setupWritingEvents();
   setupReadingEvents();
   setupListeningEvents();
+  setupGuideEvents();
+  renderGuideNav();
   $("btn-refresh-progress").addEventListener("click", loadProgress);
 }
 
@@ -890,6 +897,200 @@ async function loadProgress() {
         return `<div class="fix-row"><strong>[${esc(s.module.toUpperCase())}]</strong> ${esc(s.topic)} &bull; <span style="color:#34d399">${esc(metric)}</span> <small style="color:#94a3b8">(${esc(s.created_at)})</small></div>`;
       }).join("")
     : "<p class='tiny-note'>Complete a Speaking, Writing, Reading, or Listening session to track progress here.</p>";
+}
+
+// ==================== GRAMMAR LESSONS (full guide, modules 01-25) ====================
+
+function guideModules() {
+  return state.content && Array.isArray(state.content.grammar_guide)
+    ? state.content.grammar_guide
+    : [];
+}
+
+// Examples are plain strings. Lines opening with a cross or a tick are colour-coded,
+// and an arrow inside a line separates the wrong form from the corrected one.
+function renderExample(text) {
+  const raw = String(text ?? "");
+  let cls = "ex-plain";
+  if (raw.trim().startsWith("✗")) cls = "ex-wrong";
+  else if (raw.trim().startsWith("✓")) cls = "ex-right";
+  return `<li class="${cls}">${esc(raw)}</li>`;
+}
+
+function renderVocabRow(v) {
+  return `
+    <div class="vocab-row">
+      <div class="vocab-head">
+        <span class="vocab-word">${esc(v.word)}</span>
+        <span class="vocab-pos">${esc(v.pos)}</span>
+      </div>
+      <div class="vocab-meaning">${esc(v.meaning)}</div>
+      <div class="vocab-example">${esc(v.example)}</div>
+    </div>`;
+}
+
+function renderGuideSection(sec, open) {
+  return `
+    <details class="guide-section" ${open ? "open" : ""}>
+      <summary><h4>${esc(sec.heading)}</h4></summary>
+      <p class="guide-teach">${esc(sec.teach)}</p>
+      <div class="guide-split">
+        <div class="guide-examples">
+          <h5>Examples <span class="count-pill">${sec.examples.length}</span></h5>
+          <ul>${sec.examples.map(renderExample).join("")}</ul>
+        </div>
+        <div class="guide-vocab">
+          <h5>Vocabulary <span class="count-pill">${sec.vocab.length}</span></h5>
+          ${sec.vocab.map(renderVocabRow).join("")}
+        </div>
+      </div>
+    </details>`;
+}
+
+function renderGuideModule(m) {
+  const open = state.guide.expanded;
+  return `
+    <article class="guide-module" id="guide-m-${esc(m.id)}">
+      <header class="guide-module-head">
+        <h3><span class="guide-num">${esc(m.id)}</span> ${esc(m.title)}</h3>
+        <p class="guide-tagline">${esc(m.tagline)}</p>
+        <p class="guide-why"><strong>Why it matters:</strong> ${esc(m.why)}</p>
+      </header>
+      ${m.sections.map((sec) => renderGuideSection(sec, open)).join("")}
+      <div class="guide-grid">
+        <div class="lesson-subcard">
+          <h4>Band 9 model sentences</h4>
+          <ul>${m.band9.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>
+        </div>
+        <div class="lesson-subcard">
+          <h4>Proofreading checklist</h4>
+          <ul>${m.checklist.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>
+        </div>
+      </div>
+    </article>`;
+}
+
+function renderGuideNav() {
+  const nav = $("guide-nav");
+  const body = $("guide-body");
+  if (!nav || !body) return;
+
+  const modules = guideModules();
+  if (modules.length === 0) {
+    nav.innerHTML = "";
+    body.innerHTML = "<p class='tiny-note'>Grammar lessons could not be loaded. Restart the server and reload the page.</p>";
+    return;
+  }
+
+  if (!state.guide.activeId) state.guide.activeId = modules[0].id;
+
+  nav.innerHTML = modules.map((m) => {
+    const active = m.id === state.guide.activeId ? " active" : "";
+    return `<button class="guide-nav-item${active}" data-module="${esc(m.id)}">
+              <span class="guide-num">${esc(m.id)}</span>
+              <span class="guide-nav-title">${esc(m.title)}</span>
+            </button>`;
+  }).join("");
+
+  nav.querySelectorAll(".guide-nav-item").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.guide.activeId = btn.dataset.module;
+      $("guide-search").value = "";
+      state.guide.query = "";
+      renderGuideNav();
+    });
+  });
+
+  const totals = modules.reduce((acc, m) => {
+    m.sections.forEach((s) => {
+      acc.examples += s.examples.length;
+      acc.vocab += s.vocab.length;
+      acc.sections += 1;
+    });
+    return acc;
+  }, { sections: 0, examples: 0, vocab: 0 });
+
+  const sub = $("guide-sub");
+  if (sub) {
+    sub.textContent = `${modules.length} modules · ${totals.sections} sections · `
+      + `${totals.examples} worked examples · ${totals.vocab} vocabulary entries.`;
+  }
+
+  if (state.guide.query) {
+    renderGuideSearch(state.guide.query);
+  } else {
+    const m = modules.find((x) => x.id === state.guide.activeId) || modules[0];
+    body.innerHTML = renderGuideModule(m);
+    body.scrollTop = 0;
+  }
+}
+
+// Search scans headings, teaching notes, examples and vocabulary across all 25 modules
+// and shows only the sections that match, so a rule can be found without knowing its module.
+function renderGuideSearch(query) {
+  const body = $("guide-body");
+  const q = query.trim().toLowerCase();
+  const hits = [];
+
+  guideModules().forEach((m) => {
+    m.sections.forEach((sec) => {
+      const haystack = [
+        sec.heading,
+        sec.teach,
+        sec.examples.join(" "),
+        sec.vocab.map((v) => `${v.word} ${v.meaning} ${v.example}`).join(" "),
+      ].join(" ").toLowerCase();
+      if (haystack.includes(q)) hits.push({ module: m, section: sec });
+    });
+  });
+
+  if (hits.length === 0) {
+    body.innerHTML = `<p class='tiny-note'>No match for &ldquo;${esc(query)}&rdquo;.</p>`;
+    return;
+  }
+
+  body.innerHTML = `
+    <p class="guide-results-note">${hits.length} matching section${hits.length === 1 ? "" : "s"} for &ldquo;${esc(query)}&rdquo;</p>
+    ${hits.map((h) => `
+      <article class="guide-module">
+        <header class="guide-module-head compact">
+          <h3><span class="guide-num">${esc(h.module.id)}</span> ${esc(h.module.title)}</h3>
+        </header>
+        ${renderGuideSection(h.section, true)}
+      </article>`).join("")}`;
+  body.scrollTop = 0;
+}
+
+function setupGuideEvents() {
+  const search = $("guide-search");
+  const expand = $("btn-guide-expand");
+  const print = $("btn-guide-print");
+  if (!search || !expand || !print) return;
+
+  let debounce = null;
+  search.addEventListener("input", () => {
+    clearTimeout(debounce);
+    debounce = setTimeout(() => {
+      state.guide.query = search.value;
+      renderGuideNav();
+    }, 180);
+  });
+
+  expand.addEventListener("click", () => {
+    state.guide.expanded = !state.guide.expanded;
+    expand.textContent = state.guide.expanded ? "◼ Collapse All" : "⬜ Expand All";
+    renderGuideNav();
+  });
+
+  // Printing needs every section open, otherwise closed <details> are omitted.
+  print.addEventListener("click", () => {
+    const wasExpanded = state.guide.expanded;
+    state.guide.expanded = true;
+    renderGuideNav();
+    window.print();
+    state.guide.expanded = wasExpanded;
+    renderGuideNav();
+  });
 }
 
 init();

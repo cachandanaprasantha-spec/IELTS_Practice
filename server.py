@@ -17,6 +17,7 @@ from prompts_bank import (
     LISTENING_SCRIPTS,
 )
 from grammar_lessons import GRAMMAR_LESSONS
+from grammar_guide import GRAMMAR_GUIDE
 from themed_lessons import THEMED_LESSONS
 from ollama_client import (
     list_models,
@@ -160,6 +161,7 @@ class IeltsHandler(BaseHTTPRequestHandler):
                 "speaking": SPEAKING_TOPICS,
                 "grammar": GRAMMAR_DRILLS,
                 "grammar_lessons": GRAMMAR_LESSONS,
+                "grammar_guide": GRAMMAR_GUIDE,
                 "writing": WRITING_PROMPTS,
                 "reading": READING_PASSAGES,
                 "listening": LISTENING_SCRIPTS,
